@@ -3,330 +3,166 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="新闻选品与多平台内容助手演示：根据模拟新闻和虚构商品样本生成微博、小红书、短视频内容方案。" />
-<title>新闻选品与多平台内容助手</title>
+<meta name="description" content="热点运动新闻关键词提取、RAG商品匹配与微博、小红书、短视频内容方案演示。" />
+<title>热点运动新闻选品与多平台内容助手</title>
 <style>
-:root{
-  --green:#557568; --green2:#719181; --dark:#2b3a34; --ink:#28332e; --muted:#738079;
-  --line:#e3e8e4; --bg:#f4f6f3; --card:#fff; --soft:#eef3ef; --amber:#b9915c; --red:#9a5b52;
-  --shadow:0 18px 45px rgba(38,53,47,.08); --radius:22px;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
-a{color:var(--green);text-decoration:none}
-.hero{background:linear-gradient(135deg,#2b3a34 0%,#4e6b5e 58%,#789184 100%);color:#fff;padding:48px 24px 54px}
-.wrap{max-width:1180px;margin:0 auto}
-.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#bfe6cf;font-weight:800;margin-bottom:10px}
-.hero h1{margin:0 0 12px;font-size:34px;line-height:1.25;letter-spacing:-.015em;font-weight:850}
-.hero p{margin:0;max-width:850px;color:rgba(255,255,255,.84);font-size:15px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.tag{display:inline-flex;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.88);font-size:12px;font-weight:700}
-main{padding:26px 20px 10px}
-.grid{display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:start}
-.card{background:var(--card);border:1px solid #e4e9e5;border-radius:var(--radius);box-shadow:0 14px 38px rgba(38,53,47,.055)}
-.form-card{padding:22px;position:sticky;top:16px}
-.result-card{padding:24px;min-height:560px}
-h2{margin:0 0 6px;font-size:20px}
-.hint{font-size:12.5px;color:var(--muted);margin-bottom:14px}
-label{display:block;font-size:13px;font-weight:800;color:#43514a;margin:15px 0 7px}
-input,select,textarea{width:100%;border:1px solid #dce3de;border-radius:13px;padding:11px 12px;font:inherit;background:#fdfefd;color:var(--ink);outline:none;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
-input:hover,select:hover,textarea:hover{border-color:#c6d2ca}
-input:focus,select:focus,textarea:focus{border-color:#86a393;box-shadow:0 0 0 4px rgba(113,145,129,.14);background:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
-.chip{border:1px solid #d7e0da;background:#f7faf7;color:#527365;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:750;cursor:pointer;transition:.2s ease}
-.chip:hover{background:var(--soft);border-color:#b9cdc1;transform:translateY(-1px)}
-button.primary{width:100%;margin-top:18px;border:0;border-radius:15px;padding:14px 18px;background:linear-gradient(135deg,#527365 0%,#719181 100%);color:#fff;font-size:15px;font-weight:800;letter-spacing:.04em;box-shadow:0 12px 26px rgba(74,105,91,.20);cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,filter .22s ease}
-button.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 17px 34px rgba(74,105,91,.25);filter:saturate(.92)}
-button.primary:active:not(:disabled){transform:translateY(0) scale(.995)}
-button.primary:disabled{opacity:.68;cursor:wait;box-shadow:none}
-.notice{border:1px solid #e7dcc9;background:#f7f3ec;color:#756247;border-radius:15px;padding:12px 14px;font-size:13px;margin:0 0 16px}
-.empty{border:1px dashed #cfd9d2;border-radius:18px;padding:28px;text-align:center;color:var(--muted);background:#fbfdfb}
-.empty strong{display:block;color:#43514a;font-size:16px;margin-bottom:6px}
-.section-title{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:900;margin:22px 0 12px}
-.section-title:first-child{margin-top:0}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--green2)}
-.judgement{border:1px solid var(--line);border-left:4px solid #789184;background:#f0f5f1;border-radius:0 16px 16px 0;padding:14px 16px}
-.judgement h3{margin:0 0 8px;font-size:16px}
-.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.pill{display:inline-flex;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;background:var(--soft);color:#315441}
-.pill.warn{background:#f7f0e7;color:#8a604d}
-.pill.risk{background:#f6e9e7;color:#944d45}
-.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.product{border:1px solid var(--line);border-radius:17px;padding:14px;background:linear-gradient(180deg,#fff,#fbfdfb);box-shadow:0 8px 22px rgba(38,53,47,.045);transition:transform .22s ease,box-shadow .22s ease}
-.product:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(38,53,47,.08)}
-.product .pid{font-size:11px;font-weight:900;color:#8a604d;background:#f4ece5;border-radius:999px;padding:3px 8px;display:inline-block;margin-bottom:8px}
-.product h4{margin:0 0 6px;font-size:14.5px;line-height:1.45}
-.price{color:var(--red);font-size:19px;font-weight:950;margin:4px 0}
-.product p{margin:5px 0;font-size:12.5px;color:var(--muted)}
-.platform-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
-.platform-tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 15px;font-weight:850;font-size:13px;cursor:pointer;transition:.2s ease}
-.platform-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 18px rgba(85,117,104,.20)}
-.platform-panel{display:none;border:1px solid var(--line);border-radius:18px;padding:18px;background:#fbfdfb}
-.platform-panel.active{display:block}
-.copy-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.copy-head h3{margin:0;font-size:16px}
-.copy-btn{border:1px solid #d3ded7;background:#fff;color:#527365;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;transition:.2s ease}
-.copy-btn:hover{background:var(--soft);transform:translateY(-1px)}
-.copy-text{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13.5px;color:#34443c;margin:0 0 12px}
-.kv{display:grid;grid-template-columns:88px 1fr;gap:8px 12px;font-size:13.5px;margin:8px 0}
-.kv dt{color:var(--muted);font-weight:800}
-.kv dd{margin:0}
-.storyboard{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:14px;overflow:hidden}
-.storyboard th,.storyboard td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
-.storyboard th{background:var(--soft);color:#244837;font-size:12px}
-.skip{border:1px solid #e4c7c2;background:#fbf1ef;color:#7d4039;border-radius:18px;padding:22px}
-.skip h3{margin:0 0 8px}
-.footer{max-width:1180px;margin:26px auto 0;padding:24px 20px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
-.footer p{margin:6px 0}
-@media(max-width:900px){.grid{grid-template-columns:1fr}.form-card{position:static}.product-grid{grid-template-columns:1fr}.hero h1{font-size:27px}.result-card{padding:18px}.kv{grid-template-columns:1fr}.storyboard{font-size:12px}}
+:root{--green:#557568;--green2:#719181;--ink:#28332e;--muted:#738079;--line:#e3e8e4;--bg:#f4f6f3;--card:#fff;--soft:#eef3ef;--red:#9a5b52;--shadow:0 18px 45px rgba(38,53,47,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+a{color:var(--green);text-decoration:none}.hero{background:linear-gradient(135deg,#2b3a34 0%,#4e6b5e 58%,#789184 100%);color:#fff;padding:46px 24px 50px}.wrap{max-width:1220px;margin:0 auto}.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#bfe6cf;font-weight:800;margin-bottom:10px}.hero h1{margin:0 0 12px;font-size:34px;line-height:1.25;letter-spacing:-.015em;font-weight:850}.hero p{margin:0;max-width:900px;color:rgba(255,255,255,.84);font-size:15px}.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.tag{display:inline-flex;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.88);font-size:12px;font-weight:700}
+main{padding:26px 20px 10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat{background:#fff;border:1px solid #e4e9e5;border-radius:18px;padding:16px 18px;box-shadow:0 14px 38px rgba(38,53,47,.055)}.stat .k{font-size:12px;color:var(--muted);font-weight:800}.stat .v{font-size:28px;font-weight:950;color:var(--green);line-height:1.2;margin-top:4px}.stat .s{font-size:12px;color:var(--muted)}
+.panel{background:#fff;border:1px solid #e4e9e5;border-radius:22px;box-shadow:0 14px 38px rgba(38,53,47,.055);padding:22px;margin-bottom:20px}.panel-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}.panel h2{margin:0;font-size:20px}.hint{font-size:12.5px;color:var(--muted);margin:5px 0 0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.search{min-width:240px;flex:1;max-width:360px;border:1px solid #dce3de;border-radius:13px;padding:11px 12px;font:inherit;outline:none;background:#fdfefd}.search:focus{border-color:#86a393;box-shadow:0 0 0 4px rgba(113,145,129,.14)}
+button.primary,.ghost{border:0;border-radius:14px;padding:12px 17px;font:inherit;font-weight:850;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,filter .22s ease,background .2s ease}.primary{background:linear-gradient(135deg,#527365,#719181);color:#fff;box-shadow:0 12px 26px rgba(74,105,91,.20)}.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 17px 34px rgba(74,105,91,.25);filter:saturate(.92)}.primary:active:not(:disabled){transform:translateY(0) scale(.995)}.primary:disabled{opacity:.68;cursor:wait}.ghost{background:#f4f8f5;color:#527365;border:1px solid #d7e0da}.ghost:hover{background:var(--soft);transform:translateY(-1px)}
+.news-list{display:grid;gap:12px}.news{border:1px solid var(--line);border-radius:17px;padding:15px 16px;background:#fbfdfb;transition:.2s ease}.news:hover{border-color:#c8d6ce;box-shadow:0 10px 26px rgba(38,53,47,.06);transform:translateY(-1px)}.news-top{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:start}.rank{width:28px;height:28px;border-radius:10px;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:950;font-size:13px}.news h3{margin:0 0 5px;font-size:15.5px;line-height:1.45}.news p{margin:0;color:var(--muted);font-size:13px}.news-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end}.heat{font-size:12px;color:#8a604d;background:#f4ece5;border-radius:999px;padding:3px 9px;font-weight:850;white-space:nowrap}.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.kw span{font-size:12px;font-weight:800;color:#315441;background:var(--soft);border-radius:999px;padding:3px 9px}.match{font-size:12px;color:var(--muted);margin-top:9px}.empty{border:1px dashed #cfd9d2;border-radius:18px;padding:30px;text-align:center;color:var(--muted);background:#fbfdfb}
+.output{display:none}.output.show{display:block}.selected{border:1px solid var(--line);border-left:4px solid #789184;background:#f0f5f1;border-radius:0 16px 16px 0;padding:15px 17px;margin-bottom:16px}.selected h3{margin:0 0 7px;font-size:18px}.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}.pill{display:inline-flex;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:850;background:var(--soft);color:#315441}.pill.warn{background:#f7f0e7;color:#8a604d}
+.section-title{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:950;margin:22px 0 12px}.section-title:first-child{margin-top:0}.dot{width:10px;height:10px;border-radius:50%;background:var(--green2)}.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.product{border:1px solid var(--line);border-radius:17px;padding:14px;background:linear-gradient(180deg,#fff,#fbfdfb);box-shadow:0 8px 22px rgba(38,53,47,.045);display:flex;flex-direction:column}.pid{font-size:11px;font-weight:950;color:#8a604d;background:#f4ece5;border-radius:999px;padding:3px 8px;display:inline-block;margin-bottom:8px;align-self:flex-start}.product h4{margin:0 0 6px;font-size:14.5px;line-height:1.45}.price{color:var(--red);font-size:19px;font-weight:950;margin:4px 0}.product p{margin:5px 0;font-size:12.5px;color:var(--muted)}.product a{margin-top:auto;display:inline-flex;justify-content:center;border:1px solid #d3ded7;background:#f7faf7;color:#527365;border-radius:11px;padding:8px 10px;font-size:12.5px;font-weight:850;margin-top:10px}.product a:hover{background:var(--soft)}
+.platform-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}.platform-tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 15px;font-weight:850;font-size:13px;cursor:pointer;transition:.2s}.platform-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 18px rgba(85,117,104,.2)}.platform-panel{display:none;border:1px solid var(--line);border-radius:18px;padding:18px;background:#fbfdfb}.platform-panel.active{display:block}.copy-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.copy-head h3{margin:0;font-size:16px}.copy-btn{border:1px solid #d3ded7;background:#fff;color:#527365;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:850;cursor:pointer}.copy-btn:hover{background:var(--soft)}.copy-text{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13.5px;color:#34443c;margin:0 0 12px}.link-list{display:grid;gap:7px;margin:8px 0 0}.link-list a{font-size:13px;font-weight:750;word-break:break-all}.storyboard{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:14px;overflow:hidden}.storyboard th,.storyboard td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}.storyboard th{background:var(--soft);color:#244837;font-size:12px}.notice{border:1px solid #e7dcc9;background:#f7f3ec;color:#756247;border-radius:15px;padding:12px 14px;font-size:13px;margin-top:16px}.footer{max-width:1220px;margin:24px auto 0;padding:24px 20px 42px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}.footer p{margin:6px 0}
+@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.product-grid{grid-template-columns:1fr}.news-top{grid-template-columns:28px 1fr}.news-actions{grid-column:2;align-items:stretch}.hero h1{font-size:27px}.panel{padding:17px}.storyboard{font-size:12px}}
+@media(max-width:560px){.stats{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <div class="eyebrow">Coze 工作流作品集 · 前端演示</div>
-    <h1>新闻选品与多平台内容助手</h1>
-    <p>选择模拟新闻素材，系统会给出选品判断、匹配商品，并生成微博、小红书和短视频内容方案。当前页面为可交互演示，不调用实时新闻、Coze 工作流或真实商品接口。</p>
-    <div class="tags">
-      <span class="tag">新闻安全判断</span><span class="tag">知识库商品检索</span><span class="tag">微博文案</span>
-      <span class="tag">小红书图文</span><span class="tag">短视频脚本</span><span class="tag">合规自检</span><span class="tag">虚构演示数据</span>
-    </div>
-  </div>
-</header>
-
+<header class="hero"><div class="wrap">
+<div class="eyebrow">运动热点 × RAG 商品匹配 × 多平台内容</div>
+<h1>热点运动新闻选品与多平台内容助手</h1>
+<p>内置 10 条模拟热点运动新闻，先提取关键词，再匹配 RAG 商品库中的演示商品链接，并生成微博、小红书图文和短视频脚本三套方案。</p>
+<div class="tags"><span class="tag">10 条模拟新闻</span><span class="tag">关键词提取</span><span class="tag">RAG 商品匹配</span><span class="tag">商品链接</span><span class="tag">微博文案</span><span class="tag">小红书图文</span><span class="tag">短视频脚本</span><span class="tag">虚构演示数据</span></div>
+</div></header>
 <main class="wrap">
-  <div class="grid">
-    <form class="card form-card" id="form">
-      <h2>生成内容方案</h2>
-      <div class="hint">当前内置「咖啡豆」主题的模拟样本。</div>
+<section class="stats">
+<div class="stat"><div class="k">热点新闻</div><div class="v">10</div><div class="s">合成运动热点样本</div></div>
+<div class="stat"><div class="k">RAG 商品</div><div class="v">24</div><div class="s">虚构户外装备样本</div></div>
+<div class="stat"><div class="k">选型规则</div><div class="v">12</div><div class="s">规则库辅助匹配</div></div>
+<div class="stat"><div class="k">内容方案</div><div class="v">3</div><div class="s">微博 / 小红书 / 短视频</div></div>
+</section>
 
-      <label for="keyword">关键词</label>
-      <input id="keyword" value="咖啡豆" autocomplete="off" />
-      <div class="chips">
-        <button type="button" class="chip" data-kw="咖啡豆">咖啡豆</button>
-        <button type="button" class="chip" data-kw="咖啡入门">咖啡入门</button>
-        <button type="button" class="chip" data-kw="户外咖啡">户外咖啡</button>
-      </div>
+<section class="panel">
+<div class="panel-head">
+<div><h2>热点运动新闻关键词提取</h2><p class="hint">点击按钮加载 10 条示例新闻；关键词用于匹配商品库，不代表实时新闻抓取。</p></div>
+<div class="toolbar"><input class="search" id="search" placeholder="筛选标题或关键词" /><button class="primary" id="extractBtn">提取关键词</button></div>
+</div>
+<div id="newsArea"><div class="empty">尚未提取。点击右上角“提取关键词”查看 10 条热点运动新闻示例。</div></div>
+</section>
 
-      <label for="newsSelect">选择模拟新闻</label>
-      <select id="newsSelect"></select>
-
-      <label>内容平台</label>
-      <div class="chips" style="margin-top:0">
-        <span class="pill">微博</span><span class="pill">小红书</span><span class="pill">短视频</span>
-      </div>
-
-      <button class="primary" type="submit" id="runBtn">生成多平台方案</button>
-      <div class="hint" style="margin-top:10px">所有新闻、商品、价格和文案均为演示样本。</div>
-    </form>
-
-    <section class="card result-card" id="result">
-      <div class="empty" id="emptyState">
-        <strong>请选择新闻后生成方案</strong>
-        结果将包含选品判断、匹配商品，以及微博、小红书、短视频三套内容建议。
-      </div>
-      <div id="output" style="display:none"></div>
-    </section>
-  </div>
+<section class="panel output" id="outputPanel">
+<div id="output"></div>
+</section>
 </main>
-
 <footer class="footer">
-  <p><strong>数据说明：</strong>本页面中的新闻为模拟素材，商品为虚构演示样本，不代表真实报道、品牌、价格、库存、功效或售后信息。</p>
-  <p><a href="https://github.com/2366784925/news-product-multichannel-agent" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://2366784925.github.io/news-product-multichannel-agent/" target="_blank" rel="noopener">GitHub Pages Demo</a></p>
+<p><strong>数据说明：</strong>新闻为模拟热点素材，商品、价格、参数和 example.com 链接均为虚构演示数据，不代表迪卡侬或任何真实品牌、库存、价格与售后信息。</p>
+<p><a href="https://github.com/2366784925/news-product-multichannel-agent" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://2366784925.github.io/news-product-multichannel-agent/" target="_blank" rel="noopener">GitHub Pages Demo</a></p>
 </footer>
-
 <script>
-const PRODUCTS = {
-  P001:{id:"P001",name:"【虚构演示】坚果巧克力风味咖啡豆 250g",price:"69",scene:"居家手冲 / 美式",feature:"坚果、黑巧、焦糖风味；适合入门",note:"演示商品，不代表真实品牌与价格"},
-  P002:{id:"P002",name:"【虚构演示】冷萃咖啡液 10 条装",price:"49",scene:"通勤 / 户外 / 露营",feature:"免器具、便携、冷水可冲",note:"演示商品，不代表真实库存"},
-  P003:{id:"P003",name:"【虚构演示】入门手冲滤杯套装",price:"89",scene:"居家手冲",feature:"滤杯、分享壶、滤纸组合",note:"演示商品，参数以真实商品页为准"}
-};
-
+const RAG_PRODUCTS = [{"product_id": "S001", "brand": "虚构演示品牌A", "product_name": "【虚构演示】轻量防水徒步鞋-01", "category": "徒步鞋", "scene": "单日徒步", "season": "春夏", "climate": "多雨", "price_cny": "399", "official_url": "https://example.com/demo/S001", "weight_g": "780", "capacity_l": "", "waterproof_rating": "演示防水膜", "material": "网布与合成革", "size_options": "39-44", "key_features": "防滑大底；鞋头保护；速干鞋垫", "fit_notes": "标准脚型；宽脚建议试穿", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S002", "brand": "虚构演示品牌A", "product_name": "【虚构演示】中帮防滑徒步鞋-02", "category": "徒步鞋", "scene": "单日徒步", "season": "四季", "climate": "多雨", "price_cny": "499", "official_url": "https://example.com/demo/S002", "weight_g": "820", "capacity_l": "", "waterproof_rating": "演示防水膜", "material": "合成革与网布", "size_options": "39-45", "key_features": "中帮支撑；深齿防滑；脚踝保护", "fit_notes": "适合新手；建议短距离磨合", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S003", "brand": "虚构演示品牌A", "product_name": "【虚构演示】负重穿越徒步鞋-03", "category": "徒步鞋", "scene": "多日穿越", "season": "夏秋", "climate": "高海拔低温", "price_cny": "799", "official_url": "https://example.com/demo/S003", "weight_g": "980", "capacity_l": "", "waterproof_rating": "演示防水膜", "material": "耐磨合成革", "size_options": "39-46", "key_features": "支撑稳定；耐磨鞋底；缓冲鞋垫", "fit_notes": "适合负重路线；需提前磨合", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S004", "brand": "虚构演示品牌A", "product_name": "【虚构演示】透气速干徒步鞋-04", "category": "徒步鞋", "scene": "单日徒步", "season": "春夏", "climate": "湿热", "price_cny": "299", "official_url": "https://example.com/demo/S004", "weight_g": "650", "capacity_l": "", "waterproof_rating": "演示防泼水面料", "material": "透气网布", "size_options": "36-44", "key_features": "轻量；透气；快干", "fit_notes": "不适合长时间暴雨", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S005", "brand": "虚构演示品牌A", "product_name": "【虚构演示】高帮保暖登山鞋-05", "category": "徒步鞋", "scene": "登山", "season": "秋冬", "climate": "强风", "price_cny": "899", "official_url": "https://example.com/demo/S005", "weight_g": "1050", "capacity_l": "", "waterproof_rating": "演示防水膜", "material": "牛巴戈与织物", "size_options": "39-46", "key_features": "高帮支撑；保暖；强抓地", "fit_notes": "适合低温环境；需磨合", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "S006", "brand": "虚构演示品牌A", "product_name": "【虚构演示】入门轻便徒步鞋-06", "category": "徒步鞋", "scene": "单日徒步", "season": "四季", "climate": "不确定", "price_cny": "359", "official_url": "https://example.com/demo/S006", "weight_g": "720", "capacity_l": "", "waterproof_rating": "演示防泼水面料", "material": "合成革", "size_options": "38-45", "key_features": "性价比；轻量；易打理", "fit_notes": "适合新手入门和城市郊野", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B001", "brand": "虚构演示品牌B", "product_name": "【虚构演示】单日徒步背包-01", "category": "背包", "scene": "单日徒步", "season": "四季", "climate": "多雨", "price_cny": "199", "official_url": "https://example.com/demo/B001", "weight_g": "650", "capacity_l": "20", "waterproof_rating": "演示防泼水", "material": "尼龙", "size_options": "均码", "key_features": "胸带；腰带；水袋仓；防雨罩", "fit_notes": "适合单日徒步", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B002", "brand": "虚构演示品牌B", "product_name": "【虚构演示】透气轻量背包-02", "category": "背包", "scene": "单日徒步", "season": "春夏", "climate": "湿热", "price_cny": "259", "official_url": "https://example.com/demo/B002", "weight_g": "580", "capacity_l": "25", "waterproof_rating": "演示防泼水面料", "material": "透气网布与尼龙", "size_options": "均码", "key_features": "背部透气；侧袋；水袋仓", "fit_notes": "适合湿热天气", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B003", "brand": "虚构演示品牌B", "product_name": "【虚构演示】两到三日徒步背包-03", "category": "背包", "scene": "2-3天徒步", "season": "四季", "climate": "不确定", "price_cny": "499", "official_url": "https://example.com/demo/B003", "weight_g": "1250", "capacity_l": "40", "waterproof_rating": "演示防泼水", "material": "耐磨尼龙", "size_options": "可调躯干", "key_features": "腰带承重；压缩带；外挂点", "fit_notes": "适合2-3天行程", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B004", "brand": "虚构演示品牌B", "product_name": "【虚构演示】多日穿越重装背包-04", "category": "背包", "scene": "多日穿越", "season": "夏秋", "climate": "高海拔低温", "price_cny": "699", "official_url": "https://example.com/demo/B004", "weight_g": "1550", "capacity_l": "55", "waterproof_rating": "演示防泼水", "material": "耐磨尼龙", "size_options": "可调躯干", "key_features": "框架支撑；睡袋仓；防雨罩", "fit_notes": "适合较重负重", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B005", "brand": "虚构演示品牌B", "product_name": "【虚构演示】露营分区背包-05", "category": "背包", "scene": "露营", "season": "四季", "climate": "不确定", "price_cny": "329", "official_url": "https://example.com/demo/B005", "weight_g": "980", "capacity_l": "35", "waterproof_rating": "演示防泼水", "material": "涤纶", "size_options": "均码", "key_features": "分区收纳；睡袋仓；腰带", "fit_notes": "适合露营装备收纳", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "B006", "brand": "虚构演示品牌B", "product_name": "【虚构演示】城市郊野双肩包-06", "category": "背包", "scene": "单日徒步", "season": "秋冬", "climate": "强风", "price_cny": "229", "official_url": "https://example.com/demo/B006", "weight_g": "700", "capacity_l": "18", "waterproof_rating": "演示防泼水", "material": "尼龙", "size_options": "均码", "key_features": "反光条；胸带；防雨罩", "fit_notes": "适合城市到郊野路线", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J001", "brand": "虚构演示品牌C", "product_name": "【虚构演示】轻量防雨冲锋衣-01", "category": "冲锋衣", "scene": "单日徒步", "season": "春夏", "climate": "多雨", "price_cny": "299", "official_url": "https://example.com/demo/J001", "weight_g": "480", "capacity_l": "", "waterproof_rating": "演示防水透湿膜", "material": "聚酯纤维", "size_options": "S-XL", "key_features": "压胶；可调节帽檐；透气", "fit_notes": "建议搭配薄保暖中层", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J002", "brand": "虚构演示品牌C", "product_name": "【虚构演示】全压胶冲锋衣-02", "category": "冲锋衣", "scene": "单日徒步", "season": "四季", "climate": "多雨", "price_cny": "459", "official_url": "https://example.com/demo/J002", "weight_g": "560", "capacity_l": "", "waterproof_rating": "演示防水透湿膜", "material": "尼龙", "size_options": "S-XXL", "key_features": "全压胶；防水拉链；可调袖口", "fit_notes": "适合新手和雨天徒步", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J003", "brand": "虚构演示品牌C", "product_name": "【虚构演示】高海拔防风冲锋衣-03", "category": "冲锋衣", "scene": "登山", "season": "秋冬", "climate": "高海拔低温", "price_cny": "899", "official_url": "https://example.com/demo/J003", "weight_g": "720", "capacity_l": "", "waterproof_rating": "演示防水透湿膜", "material": "耐磨尼龙", "size_options": "S-XXL", "key_features": "防风；帽围调节；大容量口袋", "fit_notes": "需搭配保暖层", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J004", "brand": "虚构演示品牌C", "product_name": "【虚构演示】穿越轻量冲锋衣-04", "category": "冲锋衣", "scene": "多日穿越", "season": "春秋", "climate": "强风", "price_cny": "699", "official_url": "https://example.com/demo/J004", "weight_g": "650", "capacity_l": "", "waterproof_rating": "演示防水透湿膜", "material": "尼龙", "size_options": "S-XL", "key_features": "轻量；可收纳；压胶", "fit_notes": "适合多日穿越", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "J005", "brand": "虚构演示品牌C", "product_name": "【虚构演示】湿热透气冲锋衣-05", "category": "冲锋衣", "scene": "露营", "season": "四季", "climate": "湿热", "price_cny": "359", "official_url": "https://example.com/demo/J005", "weight_g": "520", "capacity_l": "", "waterproof_rating": "演示防泼水面料", "material": "聚酯纤维", "size_options": "S-XL", "key_features": "透气；速干；防晒", "fit_notes": "不适合极端暴雨", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "T001", "brand": "虚构演示品牌D", "product_name": "【虚构演示】双人防雨露营帐篷-01", "category": "帐篷", "scene": "露营", "season": "春夏", "climate": "多雨", "price_cny": "599", "official_url": "https://example.com/demo/T001", "weight_g": "2600", "capacity_l": "", "waterproof_rating": "演示防水帐布", "material": "帐布与玻纤帐杆", "size_options": "2人", "key_features": "双层结构；防雨；通风", "fit_notes": "适合新手露营", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "T002", "brand": "虚构演示品牌D", "product_name": "【虚构演示】高海拔抗风帐篷-02", "category": "帐篷", "scene": "露营", "season": "四季", "climate": "高海拔低温", "price_cny": "1299", "official_url": "https://example.com/demo/T002", "weight_g": "3200", "capacity_l": "", "waterproof_rating": "演示防水防风帐布", "material": "帐布与铝杆", "size_options": "2人", "key_features": "抗风；雪裙；铝杆", "fit_notes": "适合低温和大风环境", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "T003", "brand": "虚构演示品牌D", "product_name": "【虚构演示】单人轻量穿越帐篷-03", "category": "帐篷", "scene": "多日穿越", "season": "夏秋", "climate": "不确定", "price_cny": "899", "official_url": "https://example.com/demo/T003", "weight_g": "1800", "capacity_l": "", "waterproof_rating": "演示防水帐布", "material": "轻量帐布", "size_options": "1人", "key_features": "轻量；收纳小；地钉风绳", "fit_notes": "适合徒步穿越", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "T004", "brand": "虚构演示品牌D", "product_name": "【虚构演示】三人通风露营帐篷-04", "category": "帐篷", "scene": "露营", "season": "春夏", "climate": "湿热", "price_cny": "499", "official_url": "https://example.com/demo/T004", "weight_g": "2400", "capacity_l": "", "waterproof_rating": "演示防泼水帐布", "material": "透气帐布", "size_options": "3人", "key_features": "大空间；纱窗；通风", "fit_notes": "适合家庭或结伴露营", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "C001", "brand": "虚构演示品牌E", "product_name": "【虚构演示】速干短袖上衣-01", "category": "服装", "scene": "单日徒步", "season": "春夏", "climate": "湿热", "price_cny": "99", "official_url": "https://example.com/demo/C001", "weight_g": "180", "capacity_l": "", "waterproof_rating": "不适用", "material": "速干聚酯纤维", "size_options": "S-XXL", "key_features": "透气；快干；防晒", "fit_notes": "可作为贴身层", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "C002", "brand": "虚构演示品牌E", "product_name": "【虚构演示】保暖抓绒中层-02", "category": "服装", "scene": "登山", "season": "秋冬", "climate": "高海拔低温", "price_cny": "199", "official_url": "https://example.com/demo/C002", "weight_g": "380", "capacity_l": "", "waterproof_rating": "不适用", "material": "摇粒绒", "size_options": "S-XL", "key_features": "保暖；轻量；可作中层", "fit_notes": "搭配冲锋衣使用", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}, {"product_id": "C003", "brand": "虚构演示品牌E", "product_name": "【虚构演示】弹力速干徒步裤-03", "category": "服装", "scene": "多日穿越", "season": "夏秋", "climate": "多雨", "price_cny": "249", "official_url": "https://example.com/demo/C003", "weight_g": "420", "capacity_l": "", "waterproof_rating": "演示防泼水面料", "material": "弹力尼龙", "size_options": "S-XXL", "key_features": "弹力；速干；多口袋", "fit_notes": "适合徒步和穿越", "source_date": "2026-12-31", "data_status": "虚构演示数据", "notes": "仅用于Dify流程测试，不代表迪卡侬或任何真实商品、价格、库存与参数。"}];
+const PRODUCT_MAP = Object.fromEntries(RAG_PRODUCTS.map(p => [p.product_id, p]));
 const NEWS = [
-  {
-    id:"N1", title:"居家咖啡消费升温，手冲与便携咖啡液受关注", source:"模拟新闻素材", safety:"安全可分析", angle:"居家入门",
-    summary:"模拟行业观察显示，居家咖啡场景更关注风味稳定、操作简单和性价比，新手通常需要咖啡豆、冲煮器具和便携方案的组合建议。",
-    demand:"适合新手的居家咖啡组合：风味咖啡豆、基础手冲器具和便携咖啡液。",
-    products:["P001","P003","P002"],
-    weibo:"【居家咖啡入门】刚开始喝咖啡，不必一次买齐复杂器具。可以先从风味稳定的咖啡豆、基础手冲套装和便携咖啡液开始，按居家、通勤和户外场景逐步补充。#咖啡入门# #居家咖啡# #演示内容#",
-    xhsTitle:["新手喝咖啡别乱买！3个场景选对装备","居家咖啡入门攻略：先看场景，再买器具","咖啡小白清单：咖啡豆、手冲和咖啡液怎么选"],
-    xhsBody:"1. 居家手冲：优先选择风味清晰、容错率高的咖啡豆，搭配基础滤杯和分享壶。\n2. 通勤办公：便携咖啡液更省时间，适合没有器具的场景。\n3. 户外露营：选择轻便、易清洁的咖啡液或便携器具，提前确认水源和垃圾处理。\n\n选品时不要只看“高端参数”，先确认自己的饮用频率、预算和操作习惯。本笔记为 Demo 生成，商品均为虚构演示样本。",
-    tags:"#咖啡入门 #居家咖啡 #手冲咖啡 #咖啡好物 #新手咖啡 #露营咖啡",
-    videoTitle:"新手咖啡装备怎么选？3个场景一次讲清",
-    shots:[
-      ["0-5s","桌面摆放咖啡豆、滤杯、咖啡液","咖啡装备太多，新手到底先买什么？","新手咖啡装备选择"],
-      ["5-18s","居家手冲画面","如果主要在家喝，可以先从风味稳定的咖啡豆和基础手冲套装开始。","居家：咖啡豆+手冲套装"],
-      ["18-32s","通勤包/露营桌咖啡液","通勤或户外场景，便携咖啡液更节省时间，也更容易清洁。","通勤/户外：便携咖啡液"],
-      ["32-45s","商品参数页与提示卡","具体价格、库存和参数请以官方页面为准，演示商品不代表真实推荐。","理性消费，核实参数"]
-    ]
-  },
-  {
-    id:"N2", title:"咖啡风味教育走红，坚果巧克力风味成为入门热门", source:"模拟新闻素材", safety:"安全可分析", angle:"风味科普",
-    summary:"模拟内容显示，消费者开始关注烘焙度、风味描述和冲煮方式，坚果、巧克力、焦糖等易接受风味更适合入门用户。",
-    demand:"用通俗语言解释咖啡风味，并匹配低门槛入门商品。",
-    products:["P001","P002"],
-    weibo:"【咖啡风味小科普】坚果、巧克力、焦糖这类风味通常更容易被新手接受。选择咖啡豆时，可以先看风味描述、烘焙度和适合的冲煮方式，而不是只看品牌和包装。#咖啡风味# #咖啡入门#",
-    xhsTitle:["咖啡风味看不懂？从坚果巧克力味开始","新手第一包咖啡豆怎么选？看这3点","别再只看品牌！咖啡风味入门指南"],
-    xhsBody:"很多新手看到“柑橘、花香、发酵感”会觉得难理解。入门可以先从坚果、巧克力、焦糖等熟悉风味开始。\n\n一看风味描述：优先选择容易接受的风味；\n二看烘焙度：中度烘焙通常更均衡；\n三看冲煮方式：手冲、美式或冷萃对应的咖啡豆和器具不同。\n\nDemo 中使用虚构商品样本，仅用于展示内容生成流程。",
-    tags:"#咖啡风味 #咖啡豆 #咖啡入门 #手冲咖啡 #冷萃咖啡",
-    videoTitle:"新手第一包咖啡豆，怎么选不踩雷？",
-    shots:[
-      ["0-6s","咖啡豆包装与风味词特写","咖啡包装上的风味词看不懂？先从熟悉的味道开始。","风味入门"],
-      ["6-20s","坚果、巧克力、焦糖文字卡片","坚果、巧克力、焦糖这类风味更容易接受，适合作为入门选择。","优先选择易接受风味"],
-      ["20-34s","手冲与冷萃画面","再根据手冲、美式或冷萃选择合适的咖啡豆和冲煮方式。","按冲煮方式选择"],
-      ["34-45s","官方参数核实提示","真实购买前请核对烘焙日期、参数、价格和售后。","购买前核实"]
-    ]
-  },
-  {
-    id:"N3", title:"户外咖啡场景升温，便携咖啡装备受到露营人群关注", source:"模拟新闻素材", safety:"安全可分析", angle:"户外露营",
-    summary:"模拟趋势显示，露营、徒步和郊野活动中，便携咖啡液、轻量器具和易清洁方案更受关注，内容需同时提示户外安全与环保。",
-    demand:"围绕户外场景推荐便携、轻量、易清洁的咖啡方案。",
-    products:["P002","P003","P001"],
-    weibo:"【户外咖啡方案】露营或徒步时，咖啡装备优先考虑轻便、易清洁和垃圾带走。便携咖啡液适合轻量出行；如果有稳定营地，再考虑手冲套装。户外制作请遵守用火、水源和垃圾处理规则。#露营咖啡# #户外生活#",
-    xhsTitle:["露营咖啡怎么带？轻便方案整理","户外喝咖啡，别只带咖啡豆！","徒步露营咖啡清单：轻量、好清洁"],
-    xhsBody:"户外咖啡的重点不是装备越多越好，而是轻便、稳定和易清洁。\n\n1. 轻量出行：便携咖啡液，减少器具和清洗负担；\n2. 营地慢享：可带基础手冲套装，但要考虑重量和水源；\n3. 环保提醒：咖啡渣、包装和滤纸请带走，遵守营地用火规则。\n\n本内容为 Demo 生成，商品均为虚构演示样本。",
-    tags:"#露营咖啡 #户外咖啡 #徒步装备 #露营好物 #便携咖啡",
-    videoTitle:"露营咖啡装备怎么选？轻量方案来了",
-    shots:[
-      ["0-6s","帐篷与咖啡杯画面","露营想喝咖啡，装备怎么选？","户外咖啡"],
-      ["6-20s","咖啡液放入背包","轻量徒步优先选择便携咖啡液，减少器具和清洗压力。","轻量优先"],
-      ["20-34s","营地手冲画面","如果在稳定营地，可以使用基础手冲套装，但要考虑重量和水源。","营地慢享"],
-      ["34-45s","垃圾带走与用火提示","咖啡渣和包装请带走，遵守营地用火与环保规则。","无痕户外"]
-    ]
-  },
-  {
-    id:"N4", title:"食品安全传闻：某咖啡产品质量问题待核实（模拟）", source:"模拟风险素材", safety:"存在安全与舆情风险", angle:"风险跳过",
-    summary:"该素材涉及未证实的食品安全与品牌负面信息，按演示规则不生成营销内容，也不匹配商品推荐。",
-    demand:"安全判断为 SKIP：不生成微博、小红书或短视频营销方案。",
-    products:[], risk:true
-  }
+{id:"N01",title:"秋季单日徒步升温，防滑徒步鞋成新手咨询重点",summary:"模拟热点：天气转凉后城市周边徒步热度上升，新手更关注防滑、防水、鞋头保护和尺码适配。",heat:"92",keywords:["徒步","单日徒步","防滑","防水","新手","徒步鞋"],angle:"新手徒步鞋选购",scene:"单日徒步",climate:"多雨",audience:"徒步新手",tips:["优先核对防滑大底、防水膜和鞋头保护","新鞋应提前短距离磨合，避免直接走长线","宽脚或高脚背需核对鞋楦和退换政策"],productIds:["S001","S002","S006"]},
+{id:"N02",title:"多日穿越路线走红，负重背包关注腰带支撑",summary:"模拟热点：长线徒步和穿越路线增加，用户开始关注容量、背负系统、腰带承重和外挂空间。",heat:"88",keywords:["多日穿越","背包","负重","腰带支撑","容量","外挂"],angle:"多日穿越背包",scene:"多日穿越",climate:"不确定",audience:"有一定经验的徒步者",tips:["按帐篷、睡袋、衣物、食物和水估算容量","重点看腰带承重、背板框架和压缩带","打包时重物应靠近背部并保持重心稳定"],productIds:["B003","B004","B001"]},
+{id:"N03",title:"多雨天气持续，冲锋衣防水透湿成选购关键",summary:"模拟热点：连续降雨让防水外套咨询量上升，用户不只看防水指数，也关注透湿、压胶和帽檐调节。",heat:"90",keywords:["多雨","冲锋衣","防水","透湿","压胶","帽檐"],angle:"雨天冲锋衣",scene:"单日徒步",climate:"多雨",audience:"徒步与露营用户",tips:["核对防水透湿面料、压胶范围和拉链防泼水","帽檐、袖口和下摆应可调节","内层需保留叠穿空间，避免尺码过紧"],productIds:["J001","J002","J005"]},
+{id:"N04",title:"新手露营热度高，帐篷防雨防风与搭建难度受关注",summary:"模拟热点：周末露营持续升温，新手更关注帐篷人数、防雨防风结构、搭建难度和配件完整性。",heat:"86",keywords:["露营","帐篷","防雨","防风","新手","搭建"],angle:"新手露营帐篷",scene:"露营",climate:"多雨",audience:"露营新手",tips:["按人数和季节选择帐篷，不要只看低价","核对帐杆、地钉、风绳和通风设计","提前练习搭建，并关注营地天气和安全"],productIds:["T001","T004","T002"]},
+{id:"N05",title:"高海拔徒步季来临，保暖分层装备需求上升",summary:"模拟热点：高海拔路线进入适宜季，保暖中层、防风外层和高帮徒步鞋成为组合需求。",heat:"84",keywords:["高海拔","低温","保暖","分层穿搭","冲锋衣","抓绒"],angle:"高海拔保暖装备",scene:"登山",climate:"高海拔低温",audience:"进阶徒步与登山用户",tips:["采用速干内层、保暖中层、防风外层","低温环境需准备备用保暖衣物","鞋服需核对温区、重量和叠穿空间"],productIds:["J003","C002","S005"]},
+{id:"N06",title:"湿热天气徒步，速干透气服装受欢迎",summary:"模拟热点：南方湿热地区徒步增多，用户关注速干、透气、防晒和避免纯棉贴身衣物。",heat:"81",keywords:["湿热","速干","透气","防晒","徒步服装"],angle:"湿热徒步服装",scene:"单日徒步",climate:"湿热",audience:"夏季徒步用户",tips:["优先选择速干、透气、宽松面料","配合帽子、防晒和补水安排","避免纯棉衣物出汗后长时间贴身"],productIds:["C001","C003","J005"]},
+{id:"N07",title:"亲子露营带动家庭装备，帐篷容量与收纳成重点",summary:"模拟热点：亲子露营家庭更关注空间、通风、收纳和装备分区，避免重复购买。",heat:"79",keywords:["亲子露营","家庭","帐篷","容量","收纳","通风"],angle:"家庭露营装备",scene:"露营",climate:"不确定",audience:"亲子家庭",tips:["按人数和装备数量预留空间","关注纱窗、通风和收纳体积","背包与帐篷可优先选择分区收纳设计"],productIds:["T004","B005","T001"]},
+{id:"N08",title:"周末轻量化徒步流行，轻量背包与便携装备受青睐",summary:"模拟热点：城市周边单日徒步流行，用户希望减轻自重，同时保留防雨、水袋和收纳分区。",heat:"83",keywords:["轻量化","周末徒步","背包","便携","收纳","防雨罩"],angle:"轻量化单日徒步",scene:"单日徒步",climate:"不确定",audience:"城市徒步新手",tips:["先满足安全和防雨，再追求轻量化","背包需看自重、容量、胸带和腰带","便携装备应兼顾易清洁和收纳"],productIds:["B002","B001","T003"]},
+{id:"N09",title:"强风登山天气增多，防风外套与高帮鞋受关注",summary:"模拟热点：大风天气下，防风结构、帽围调节、高帮支撑和鞋底抓地成为咨询重点。",heat:"78",keywords:["强风","登山","防风","高帮徒步鞋","支撑","抓地"],angle:"强风登山装备",scene:"登山",climate:"强风",audience:"登山爱好者",tips:["关注防风结构、帽围和袖口调节","高帮鞋需核对脚踝支撑与鞋底抓地","大风环境应提前确认路线和下撤方案"],productIds:["J004","S005","J003"]},
+{id:"N10",title:"户外装备售后核验受重视，尺码参数与退换政策成决策点",summary:"模拟热点：消费者在购买鞋服和帐篷时更重视尺码表、防水参数、保修、退换和配件政策。",heat:"76",keywords:["售后","尺码","参数","退换政策","防水等级","保修"],angle:"装备购买前核验",scene:"全部场景",climate:"不确定",audience:"理性消费用户",tips:["购买前核对官方尺码表、参数和商品链接","保留订单、吊牌、包装和客服答复","试穿试背时不要提前剪断吊牌"],productIds:["S001","J002","T001","B001"]}
 ];
 
-const form = document.querySelector("#form");
-const keywordInput = document.querySelector("#keyword");
-const newsSelect = document.querySelector("#newsSelect");
+const newsArea = document.querySelector("#newsArea");
+const search = document.querySelector("#search");
+const extractBtn = document.querySelector("#extractBtn");
+const outputPanel = document.querySelector("#outputPanel");
 const output = document.querySelector("#output");
-const emptyState = document.querySelector("#emptyState");
-const runBtn = document.querySelector("#runBtn");
+let extracted = false;
 
-NEWS.forEach(n => {
-  const opt = document.createElement("option");
-  opt.value = n.id;
-  opt.textContent = n.title;
-  newsSelect.appendChild(opt);
-});
-
-document.querySelectorAll(".chip[data-kw]").forEach(chip => {
-  chip.addEventListener("click", () => { keywordInput.value = chip.dataset.kw; });
-});
-
-function esc(v){
-  return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function productsFor(n){return n.productIds.map(id=>PRODUCT_MAP[id]).filter(Boolean);}
+function productCards(n){
+  return productsFor(n).map(p=>`<article class="product">
+    <span class="pid">${esc(p.product_id)} · RAG 命中</span>
+    <h4>${esc(p.product_name)}</h4>
+    <div class="price">¥${esc(p.price_cny)} <span style="font-size:12px;color:var(--muted);font-weight:500">演示价</span></div>
+    <p><strong>场景：</strong>${esc(p.scene)} / ${esc(p.season)}</p>
+    <p><strong>特点：</strong>${esc(p.key_features)}</p>
+    <p>${esc(p.notes)}</p>
+    <a href="${esc(p.official_url)}" target="_blank" rel="noopener">打开演示商品链接</a>
+  </article>`).join("");
 }
-function productCards(ids){
-  return ids.map(id => {
-    const p = PRODUCTS[id];
-    return `<article class="product">
-      <span class="pid">${esc(p.id)} · 虚构样本</span>
-      <h4>${esc(p.name)}</h4>
-      <div class="price">¥${esc(p.price)} <span style="font-size:12px;color:var(--muted);font-weight:500">演示价</span></div>
-      <p><strong>场景：</strong>${esc(p.scene)}</p>
-      <p><strong>特点：</strong>${esc(p.feature)}</p>
-      <p>${esc(p.note)}</p>
-    </article>`;
-  }).join("");
+function linkList(n){
+  return productsFor(n).map(p=>`<div><a href="${esc(p.official_url)}" target="_blank" rel="noopener">${esc(p.product_id)}｜${esc(p.product_name)}（演示链接）</a></div>`).join("");
 }
-function copyBlock(id, text){
-  return `<div class="copy-head"><h3 id="${id}-title">内容文案</h3><button class="copy-btn" type="button" data-copy="${id}">复制</button></div><div class="copy-text" id="${id}">${esc(text)}</div>`;
+function renderNews(list){
+  if(!list.length){newsArea.innerHTML='<div class="empty">没有匹配的新闻，请更换关键词。</div>';return;}
+  newsArea.innerHTML = `<div class="news-list">${list.map(n=>`<article class="news">
+    <div class="news-top">
+      <div class="rank">${n.id.slice(1)}</div>
+      <div><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p>
+        <div class="kw">${n.keywords.map(k=>`<span>${esc(k)}</span>`).join("")}</div>
+        <div class="match">RAG 匹配商品：${n.productIds.length} 件 · 关键词：${n.keywords.length} 个</div>
+      </div>
+      <div class="news-actions"><span class="heat">热度 ${esc(n.heat)}（模拟）</span><button class="ghost" data-news="${n.id}">生成三套方案</button></div>
+    </div></article>`).join("")}</div>`;
 }
-function platformPanel(n){
-  const weibo = n.weibo;
-  const xhs = `标题候选：\n${n.xhsTitle.map((t,i)=>`${i+1}. ${t}`).join("\n")}\n\n正文：\n${n.xhsBody}\n\n标签：${n.tags}`;
-  const video = `标题：${n.videoTitle}\n时长：约 45 秒\n\n分镜脚本：\n${n.shots.map((s,i)=>`${i+1}. ${s[0]}｜${s[1]}\n口播：${s[2]}\n字幕：${s[3]}`).join("\n\n")}\n\n发布标签：#咖啡入门 #内容演示 #多平台内容`;
-  return `
-    <div class="platform-tabs">
-      <button class="platform-tab active" data-panel="weibo">微博方案</button>
-      <button class="platform-tab" data-panel="xhs">小红书方案</button>
-      <button class="platform-tab" data-panel="video">短视频方案</button>
-    </div>
-    <section class="platform-panel active" data-platform="weibo">${copyBlock("weiboCopy", weibo)}</section>
-    <section class="platform-panel" data-platform="xhs">${copyBlock("xhsCopy", xhs)}</section>
-    <section class="platform-panel" data-platform="video">${copyBlock("videoCopy", video)}</section>`;
+function copyBlock(id,text,title){
+  return `<div class="copy-head"><h3>${esc(title)}</h3><button class="copy-btn" data-copy="${id}">复制文案</button></div><div class="copy-text" id="${id}">${esc(text)}</div>`;
 }
-function render(n){
-  if(n.risk){
-    output.innerHTML = `
-      <div class="skip">
-        <h3>已触发安全跳过（SKIP）</h3>
-        <p>该模拟新闻涉及未证实的食品安全或舆情风险，按规则不生成营销文案、不推荐商品，避免借安全事件进行营销。</p>
-        <div class="meta-row"><span class="pill risk">安全状态：${esc(n.safety)}</span><span class="pill warn">处理结果：不生成内容</span></div>
-        <p class="hint" style="margin-bottom:0">实际业务中应先由人工复核新闻来源、事实状态和品牌风险，再决定是否进入内容生产。</p>
-      </div>`;
-    return;
-  }
+function contentFor(n){
+  const ps = productsFor(n);
+  const names = ps.map(p=>p.product_name.replace("【虚构演示】","")).join("、");
+  const kw = n.keywords.join("、");
+  const weibo = `【热点运动选题｜${n.angle}】\n${n.title}\n\n${n.summary}\n\n关键词提取：${kw}。\n结合 RAG 商品库，可关注：${names}。\n选购建议：${n.tips.join("；")}。\n\n商品链接均为虚构演示链接，实际购买请以品牌官方页面为准。\n\n#户外运动# #徒步# #露营# #运动装备# #内容演示#`;
+  const xhs = `标题候选：\n1. ${n.angle}怎么选？${n.audience}建议收藏\n2. 热点运动装备清单：${n.keywords.slice(0,3).join("、")}\n3. ${n.scene}装备攻略，先看场景再下单\n\n正文：\n最近“${n.title}”成为模拟热点，很多人会直接问推荐，但装备选择要先看场景、气候和经验。\n\n1. 场景判断：${n.scene}，主要气候为${n.climate}。\n2. 关键词：${kw}。\n3. 商品匹配：${names}。\n4. 选购要点：${n.tips.join("；")}。\n\n本笔记为 Demo 生成，商品和链接均为虚构演示样本，不代表真实品牌、价格、库存或功效。\n\n标签：#户外装备 #${n.scene} #${n.climate} #运动好物 #新手户外 #装备选购`;
+  const video = `视频标题：${n.angle}攻略｜${n.scene}新手必看\n时长：约 45 秒\n\n分镜脚本：\n1. 0-5s｜热点引入：${n.title}\n口播：最近这类运动话题很热，但装备不要乱买。\n字幕：${n.angle}\n2. 5-18s｜关键词拆解：${kw}\n口播：先确认场景、气候和核心需求，再看商品参数。\n字幕：场景 / 气候 / 需求\n3. 18-34s｜商品匹配：${names}\n口播：知识库匹配到这些演示商品，重点看功能、重量、容量、尺码和售后。\n字幕：RAG 商品匹配（演示）\n4. 34-45s｜合规提示：${n.tips[2] || n.tips[0]}\n口播：演示商品链接不代表真实推荐，购买前请核对官方信息。\n字幕：虚构数据 · 理性消费\n\n发布文案：${n.title}。你更关注哪类装备？评论区聊聊。\n标签：#户外运动 #装备攻略 #${n.scene} #短视频脚本 #Demo演示`;
+  return {weibo,xhs,video};
+}
+function renderOutput(n){
+  const c = contentFor(n);
+  outputPanel.classList.add("show");
   output.innerHTML = `
-    <div class="section-title"><span class="dot"></span>选品判断</div>
-    <div class="judgement">
+    <div class="selected">
       <h3>${esc(n.title)}</h3>
       <p style="margin:6px 0">${esc(n.summary)}</p>
-      <div class="meta-row">
-        <span class="pill">${esc(n.source)}</span>
-        <span class="pill">安全状态：${esc(n.safety)}</span>
-        <span class="pill">内容角度：${esc(n.angle)}</span>
-      </div>
-      <p style="margin:8px 0 0"><strong>选品需求：</strong>${esc(n.demand)}</p>
+      <div class="meta-row"><span class="pill">${esc(n.angle)}</span><span class="pill">${esc(n.scene)}</span><span class="pill">${esc(n.climate)}</span><span class="pill warn">${esc(n.audience)}</span></div>
+      <div class="kw">${n.keywords.map(k=>`<span>${esc(k)}</span>`).join("")}</div>
     </div>
-
-    <div class="section-title"><span class="dot"></span>匹配商品（虚构演示样本）</div>
-    <div class="product-grid">${productCards(n.products)}</div>
-
-    <div class="section-title"><span class="dot"></span>多平台内容方案</div>
-    ${platformPanel(n)}
-
-    <div class="notice" style="margin-top:16px">合规说明：本 Demo 仅使用内置虚构商品样本生成演示文案，不编造真实价格、库存、功效、销量或用户评价；实际发布前需替换为授权数据并进行人工审核。</div>
-  `;
+    <div class="section-title"><span class="dot"></span>RAG 商品匹配与演示链接</div>
+    <div class="product-grid">${productCards(n)}</div>
+    <div class="section-title"><span class="dot"></span>三套内容方案</div>
+    <div class="platform-tabs">
+      <button class="platform-tab active" data-panel="weibo">微博文案</button>
+      <button class="platform-tab" data-panel="xhs">小红书图文</button>
+      <button class="platform-tab" data-panel="video">短视频脚本</button>
+    </div>
+    <section class="platform-panel active" data-platform="weibo">${copyBlock("weiboCopy",c.weibo,"微博发布文案")}<div class="link-list">${linkList(n)}</div></section>
+    <section class="platform-panel" data-platform="xhs">${copyBlock("xhsCopy",c.xhs,"小红书图文方案")}<div class="link-list">${linkList(n)}</div></section>
+    <section class="platform-panel" data-platform="video">${copyBlock("videoCopy",c.video,"短视频脚本")}<div class="link-list">${linkList(n)}</div></section>
+    <div class="notice">合规说明：新闻为模拟素材，商品、价格、参数和 example.com 链接均为虚构演示数据；实际发布前需替换为授权新闻与商品数据，并进行人工审核。</div>`;
+  outputPanel.scrollIntoView({behavior:"smooth",block:"start"});
 }
-
-form.addEventListener("submit", e => {
-  e.preventDefault();
-  const keyword = keywordInput.value.trim();
-  const news = NEWS.find(n => n.id === newsSelect.value);
-  if(keyword !== "咖啡豆" && keyword !== "咖啡入门" && keyword !== "户外咖啡"){
-    emptyState.style.display = "block";
-    output.style.display = "none";
-    emptyState.innerHTML = `<strong>当前演示仅内置「咖啡豆」主题</strong>请输入“咖啡豆 / 咖啡入门 / 户外咖啡”，或选择下方模拟新闻。`;
-    return;
-  }
-  runBtn.disabled = true;
-  runBtn.textContent = "正在生成方案...";
-  emptyState.style.display = "none";
-  output.style.display = "block";
-  output.innerHTML = `<div class="notice">正在根据模拟新闻和商品样本生成内容方案…</div>`;
-  window.setTimeout(() => {
-    render(news);
-    runBtn.disabled = false;
-    runBtn.textContent = "重新生成多平台方案";
-  }, 260);
+extractBtn.addEventListener("click",()=>{
+  extractBtn.disabled=true; extractBtn.textContent="正在提取...";
+  newsArea.innerHTML='<div class="empty">正在提取 10 条新闻关键词并匹配商品库…</div>';
+  setTimeout(()=>{extracted=true;renderNews(NEWS);extractBtn.disabled=false;extractBtn.textContent="重新提取关键词";},450);
 });
-
-output.addEventListener("click", e => {
-  const tab = e.target.closest(".platform-tab");
+search.addEventListener("input",()=>{
+  if(!extracted)return;
+  const q=search.value.trim().toLowerCase();
+  renderNews(NEWS.filter(n=>(n.title+n.summary+n.keywords.join(" ")+n.angle).toLowerCase().includes(q)));
+});
+newsArea.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-news]");
+  if(btn){const n=NEWS.find(x=>x.id===btn.dataset.news);if(n)renderOutput(n);}
+});
+output.addEventListener("click",e=>{
+  const tab=e.target.closest(".platform-tab");
   if(tab){
-    const name = tab.dataset.panel;
-    output.querySelectorAll(".platform-tab").forEach(t => t.classList.toggle("active", t === tab));
-    output.querySelectorAll(".platform-panel").forEach(p => p.classList.toggle("active", p.dataset.platform === name));
+    output.querySelectorAll(".platform-tab").forEach(t=>t.classList.toggle("active",t===tab));
+    output.querySelectorAll(".platform-panel").forEach(p=>p.classList.toggle("active",p.dataset.platform===tab.dataset.panel));
   }
-  const copyBtn = e.target.closest("[data-copy]");
-  if(copyBtn){
-    const text = document.getElementById(copyBtn.dataset.copy).innerText;
-    const done = () => { const old = copyBtn.textContent; copyBtn.textContent = "已复制"; setTimeout(() => copyBtn.textContent = old, 1200); };
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done).catch(() => {
-        const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done();
-      });
-    } else {
-      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done();
-    }
+  const copy=e.target.closest("[data-copy]");
+  if(copy){
+    const text=document.getElementById(copy.dataset.copy).innerText;
+    const done=()=>{const old=copy.textContent;copy.textContent="已复制";setTimeout(()=>copy.textContent=old,1200);};
+    if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>{const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();});}
   }
 });
 </script>
